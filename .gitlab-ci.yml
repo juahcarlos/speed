@@ -1,0 +1,31 @@
+
+stages:
+  - checks
+  - container
+
+python-checks:
+  stage: checks
+  image: python:${PYTHON_VERSION}-slim
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.10", "3.12"]
+  before_script:
+    - python -m pip install pytest httpx ruff mypy
+  script:
+    - pytest -q
+    - ruff check .
+    - mypy .
+
+docker-test:
+  stage: container
+  image: docker:27.5.1-cli
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker info
+    - docker build -t speed:test .
+    - docker run --rm speed:test python speed.py "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSt24viPYV52S-IiidDcf4pN0D2EpHTu5nlCXQfVEP3Yg&s=10" --count 1
