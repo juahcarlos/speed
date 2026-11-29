@@ -16,7 +16,7 @@ Two implementations are provided with the same CLI and output:
 
 ## Requirements
 
-- Python 3.9+
+- Python 3.10+
 - `httpx` for the httpx version only: `pip install httpx`
 - `pytest`, `ruff`, `mypy` for tests and linting (development only)
 

@@ -1,0 +1,45 @@
+# Название workflow в GitHub Actions.
+name: CI
+# Запускать CI при push и создании pull request.
+on:
+  # Проверять каждый push.
+  push:
+  # Проверять каждый pull request.
+  pull_request:
+# Описание задач CI.
+jobs:
+  # Одна задача для тестов и статических проверок.
+  checks:
+    # GitHub предоставляет виртуальную машину Ubuntu.
+    runs-on: ubuntu-latest
+    # Проверять минимальную и более новую версии Python.
+    strategy:
+      # Отменять остальные задачи матрицы при первой ошибке.
+      fail-fast: true
+      # Матрица версий Python.
+      matrix:
+        # Минимальная заявленная версия и более новая.
+        python-version: ["3.10", "3.12"]
+    # Последовательность шагов задачи.
+    steps:
+      # Получить исходный код репозитория.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      # Установить выбранную версию Python.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          # Версия берётся из матрицы.
+          python-version: ${{ matrix.python-version }}
+      # Установить зависимости проекта и инструменты разработки.
+      - name: Install dependencies
+        run: python -m pip install pytest httpx ruff mypy
+      # Запустить тесты.
+      - name: Run tests
+        run: pytest -q
+      # Проверить исходники Ruff.
+      - name: Run Ruff
+        run: ruff check .
+      # Проверить типы с помощью mypy.
+      - name: Run mypy
+        run: mypy .

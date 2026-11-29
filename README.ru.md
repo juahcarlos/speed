@@ -19,7 +19,7 @@
 
 ## Требования
 
-- Python 3.9+
+- Python 3.10+
 - `httpx` только для версии на httpx: `pip install httpx`
 - `pytest`, `ruff`, `mypy` для тестов и линтеров (development only)
 
