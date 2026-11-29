@@ -38,7 +38,7 @@ def run_requests(
         print(".", end="", flush=True)  # visible timeline
         try:
             elapsed, size = fetch(url)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(
                 "\n\n !!! --- ERROR --- !!! "
                 f"{__file__} -.run_requests request {i + 1} e={e}\n\n"

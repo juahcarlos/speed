@@ -102,7 +102,7 @@ BODY_SIZE = 200_000
 class Handler(BaseHTTPRequestHandler):
     """Serve a fixed body on /ok and 404 on everything else."""
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         """Handle GET requests."""
         if self.path != "/ok":
             self.send_error(404)
