@@ -10,7 +10,7 @@ TIMEOUT = 30
 
 
 def fetch(url: str) -> tuple[float, int]:
-    print("test pl")
+    print("test pl 2")
     """Download the full response body.
 
     Returns elapsed seconds and the number of bytes received.

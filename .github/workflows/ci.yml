@@ -44,8 +44,17 @@ jobs:
       - name: Run mypy
         run: mypy .
     # Доставить проверенный исходный код на EC2.
-  deploy:
+  container:
     needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker compose build
+      - name: Run container
+        run: docker compose run --rm speed python speed.py "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxdNBXu4Y0oz8C8RafB2a_m6ahJqHhQDApu2ekFnvJtw&s=10" --count 1
+  deploy:
+    needs: [checks, container]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:

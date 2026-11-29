@@ -1,0 +1,5 @@
+
+services:
+  speed:
+    build: .
+    container_name: speed
