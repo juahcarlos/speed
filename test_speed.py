@@ -1,13 +1,16 @@
 """Tests for common.py and for fetch() of both versions."""
 
 import threading
+import urllib.error
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import httpx
 import pytest
 
 import common
 import speed
+import speed_httpx
 
 
 def test_parse_args_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -124,14 +127,29 @@ def base_url() -> Iterator[str]:
     server.server_close()
 
 
-def test_fetch_ok(base_url: str) -> None:
-    """The whole body is downloaded and timed."""
-    elapsed, size = speed.fetch(f"{base_url}/ok")
+@pytest.mark.parametrize(
+    "fetch",
+    [speed.fetch, speed_httpx.fetch],
+    ids=["urllib", "httpx"],
+)
+def test_fetch_ok(fetch: common.Fetch, base_url: str) -> None:
+    """Both clients download the full body and report elapsed time."""
+    elapsed, size = fetch(f"{base_url}/ok")
     assert size == BODY_SIZE
     assert elapsed > 0
 
 
-def test_fetch_http_error(base_url: str) -> None:
-    """A 404 raises an exception."""
-    with pytest.raises(Exception):  # noqa: B017
-        speed.fetch(f"{base_url}/missing")
+@pytest.mark.parametrize(
+    ("fetch", "error"),
+    [
+        (speed.fetch, urllib.error.HTTPError),
+        (speed_httpx.fetch, httpx.HTTPStatusError),
+    ],
+    ids=["urllib", "httpx"],
+)
+def test_fetch_http_error(
+    fetch: common.Fetch, error: type[Exception], base_url: str
+) -> None:
+    """Both clients raise their HTTP-specific exception for a 404."""
+    with pytest.raises(error):
+        fetch(f"{base_url}/missing")
