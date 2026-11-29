@@ -43,3 +43,22 @@ jobs:
       # Проверить типы с помощью mypy.
       - name: Run mypy
         run: mypy .
+    # Доставить проверенный исходный код на EC2.
+  deploy:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /opt/speed
+            git pull --ff-only origin master
+
+
+
+
